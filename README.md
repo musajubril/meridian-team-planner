@@ -2,13 +2,15 @@
 
 > **Coordinate distributed teams across global time zones without accidentally booking over national holidays, regional bank holidays, severe local weather, or Daylight Saving Time shifts.**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white)](https://meridian-team-planner.vercel.app)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16_App_Router-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8_Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_17-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![Zod](https://img.shields.io/badge/Zod-Runtime_Validation-3E67B1)](https://zod.dev/)
 [![Vitest](https://img.shields.io/badge/Vitest-18_Tests_Passing-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
 
-**Live Production Demo:** _Deploying to Vercel..._
+**Live Production App:** [https://meridian-team-planner.vercel.app](https://meridian-team-planner.vercel.app)  
+**GitHub Repository:** [https://github.com/musajubril/meridian-team-planner](https://github.com/musajubril/meridian-team-planner)
 
 ---
 
