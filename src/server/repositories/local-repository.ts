@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import type {
@@ -24,7 +25,8 @@ interface LocalStoreFile {
 
 /**
  * Zero-config persistent JSON file repository used automatically when Supabase
- * credentials are not configured in `.env.local`. Writes atomically via temp file + rename.
+ * credentials are not configured. Uses `.local-data/store.json` locally and falls
+ * back to `os.tmpdir()` on read-only serverless filesystems (e.g. Vercel).
  */
 export class LocalFileRepository implements DataRepository {
   readonly mode = "local" as const;
@@ -33,8 +35,13 @@ export class LocalFileRepository implements DataRepository {
   private writeQueue: Promise<void> = Promise.resolve();
 
   constructor(filePath?: string) {
-    this.filePath =
-      filePath ?? path.join(process.cwd(), ".local-data", "store.json");
+    if (filePath) {
+      this.filePath = filePath;
+    } else if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+      this.filePath = path.join(os.tmpdir(), "meridian-local-data", "store.json");
+    } else {
+      this.filePath = path.join(process.cwd(), ".local-data", "store.json");
+    }
   }
 
   private async ensureLoaded(): Promise<LocalStoreFile> {
@@ -65,11 +72,20 @@ export class LocalFileRepository implements DataRepository {
     this.writeQueue = this.writeQueue
       .catch(() => {})
       .then(async () => {
-        const dir = path.dirname(this.filePath);
-        await fs.mkdir(dir, { recursive: true });
-        const tmp = `${this.filePath}.${process.pid}.${Date.now()}.tmp`;
-        await fs.writeFile(tmp, snapshot, "utf-8");
-        await fs.rename(tmp, this.filePath);
+        try {
+          const dir = path.dirname(this.filePath);
+          await fs.mkdir(dir, { recursive: true });
+          const tmp = `${this.filePath}.${process.pid}.${Date.now()}.tmp`;
+          await fs.writeFile(tmp, snapshot, "utf-8");
+          await fs.rename(tmp, this.filePath);
+        } catch (err) {
+          // Never crash serverless demo mode if ephemeral disk write fails; state stays in memory
+          console.warn(
+            `[LocalFileRepository] Skipping disk persistence (${
+              err instanceof Error ? err.message : "write error"
+            })`
+          );
+        }
       });
     return this.writeQueue;
   }
